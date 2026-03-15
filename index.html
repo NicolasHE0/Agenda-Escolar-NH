@@ -1,297 +1,1180 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Elite Student Planner | Nico</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React y Dependencias -->
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <script src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
-    <script src="https://unpkg.com/recharts@2.12.7/umd/Recharts.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
-        body { font-family: 'Plus Jakarta Sans', sans-serif; }
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
-    </style>
-</head>
-<body class="bg-slate-50">
-    <div id="root"></div>
+<!doctype html>
+<html lang="es" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Escuela</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        sky1: '#E8F4FD',
+        sky2: '#B8DDEF',
+        sky3: '#5BA4CF',
+        sky4: '#2C7BB6',
+        sky5: '#1A5276',
+        surface: '#FFFFFF',
+        surfaceAlt: '#F4F8FB',
+        textMain: '#1B2A4A',
+        textSub: '#5A6B8A',
+        accent: '#2C7BB6',
+        accentHover: '#1A5276',
+        danger: '#E74C3C',
+        success: '#27AE60',
+        warning: '#F39C12',
+      }
+    }
+  }
+}
+</script>
+  <style>
+  html, body { height: 100%; margin: 0; font-family: 'DM Sans', sans-serif; }
+  .font-display { font-family: 'Playfair Display', serif; }
+  .app-wrapper { height: 100%; width: 100%; overflow: auto; }
+  .nav-item { transition: all 0.2s; }
+  .nav-item:hover, .nav-item.active { background: rgba(44,123,182,0.12); color: #2C7BB6; }
+  .nav-item.active { border-right: 3px solid #2C7BB6; }
+  .card { background: #fff; border-radius: 12px; box-shadow: 0 1px 4px rgba(27,42,74,0.07); border: 1px solid #E8F4FD; }
+  .badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+  .fade-in { animation: fadeIn 0.35s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(27,42,74,0.35); z-index: 100; display: flex; align-items: center; justify-content: center; }
+  .modal-box { background: #fff; border-radius: 16px; padding: 28px; max-width: 480px; width: 92%; max-height: 85%; overflow-y: auto; box-shadow: 0 8px 32px rgba(27,42,74,0.18); }
+  select, input[type="text"], input[type="date"], input[type="time"], input[type="number"], input[type="email"], textarea {
+    border: 1.5px solid #B8DDEF; border-radius: 8px; padding: 8px 12px; font-size: 0.9rem; width: 100%; font-family: 'DM Sans', sans-serif; transition: border 0.2s;
+  }
+  select:focus, input:focus, textarea:focus { outline: none; border-color: #2C7BB6; }
+  .btn { padding: 8px 18px; border-radius: 8px; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: all 0.2s; border: none; }
+  .btn-primary { background: #2C7BB6; color: #fff; }
+  .btn-primary:hover { background: #1A5276; }
+  .btn-secondary { background: #E8F4FD; color: #2C7BB6; }
+  .btn-secondary:hover { background: #B8DDEF; }
+  .btn-danger { background: #FDEDEC; color: #E74C3C; }
+  .btn-danger:hover { background: #E74C3C; color: #fff; }
+  .toast { position: fixed; bottom: 24px; right: 24px; z-index: 200; padding: 12px 20px; border-radius: 10px; color: #fff; font-weight: 600; font-size: 0.9rem; animation: slideUp 0.3s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  .chart-bar { transition: height 0.5s ease; }
+  .schedule-cell { min-height: 48px; border: 1px solid #E8F4FD; border-radius: 6px; font-size: 0.78rem; padding: 4px 6px; }
+  @media (max-width: 768px) {
+    .app-wrapper { flex-direction: column; }
+    .sidebar { display: none !important; }
+    .sidebar.mobile-open { display: flex !important; position: fixed; z-index: 90; left: 0; top: 56px; bottom: 0; width: 100%; max-width: 280px; flex-direction: column; overflow-y: auto; }
+    .mobile-overlay { position: fixed; inset: 0; background: rgba(27,42,74,0.4); z-index: 89; display: none; }
+    .mobile-overlay.show { display: block; }
+    #mainContent { padding: 0.75rem; }
+    .card { margin: 0 -0.75rem; border-radius: 0; }
+    .card:first-child { border-radius: 12px 12px 0 0; }
+    .card:last-child { border-radius: 0 0 12px 12px; margin-bottom: 80px; }
+    .modal-box { width: 95%; max-width: 100%; padding: 20px; border-radius: 12px; }
+    .font-display { font-size: 1.25rem; }
+    table { font-size: 0.8rem; }
+    table th, table td { padding: 6px 4px !important; }
+    .badge { font-size: 0.65rem; padding: 2px 8px; }
+    .btn { padding: 6px 12px; font-size: 0.8rem; }
+    .grid { gap: 0.75rem; }
+    .grid.grid-cols-2 { grid-template-columns: 1fr 1fr; }
+    .grid.grid-cols-3 { grid-template-columns: 1fr; }
+    .grid.grid-cols-4 { grid-template-columns: 2fr 2fr; }
+    h2.font-display { font-size: 1.5rem; }
+  }
+  @media print {
+    .no-print { display: none !important; }
+  }
+</style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full bg-sky1 text-textMain">
+  <div class="app-wrapper flex flex-col md:flex-row" id="appWrapper"><!-- Mobile Header -->
+   <header class="md:hidden flex items-center justify-between bg-white px-4 py-3 border-b border-sky2 no-print"><button id="mobileMenuBtn" class="p-1"><i data-lucide="menu" class="w-6 h-6 text-sky5"></i></button>
+    <h1 class="font-display text-lg text-sky5" id="mobileTitle">Mi Escuela</h1>
+    <div class="w-6"></div>
+   </header>
+   <div id="mobileOverlay" class="mobile-overlay" onclick="if(event.target===this)closeMobileMenu()"></div><!-- Sidebar -->
+   <nav class="sidebar w-56 bg-white border-r border-sky2 flex flex-col py-5 flex-shrink-0" id="sidebar" style="min-height:100%">
+    <div class="px-5 mb-6">
+     <h1 class="font-display text-xl text-sky5" id="sidebarTitle">Mi Escuela</h1>
+     <p class="text-xs text-textSub mt-1" id="sidebarStudent">Estudiante</p>
+    </div>
+    <div class="flex-1 flex flex-col gap-1 px-2" id="navList"><button class="nav-item active flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm w-full" data-page="dashboard"> <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Inicio </button> <button class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm w-full" data-page="subjects"> <i data-lucide="book-open" class="w-4 h-4"></i> Materias </button> <button class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm w-full" data-page="grades"> <i data-lucide="award" class="w-4 h-4"></i> Calificaciones </button> <button class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm w-full" data-page="tasks"> <i data-lucide="calendar-check" class="w-4 h-4"></i> Agenda </button> <button class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm w-full" data-page="attendance"> <i data-lucide="clipboard-list" class="w-4 h-4"></i> Asistencia </button> <button class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm w-full" data-page="teachers"> <i data-lucide="users" class="w-4 h-4"></i> Profesores </button> <button class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm w-full" data-page="schedule"> <i data-lucide="clock" class="w-4 h-4"></i> Horario </button> <button class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm w-full" data-page="stats"> <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Estadísticas </button> <button class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm w-full" data-page="trimesters"> <i data-lucide="calendar-range" class="w-4 h-4"></i> Trimestres </button> <button class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-lg text-left text-sm w-full" data-page="holidays"> <i data-lucide="sun" class="w-4 h-4"></i> Calendario </button>
+    </div>
+   </nav><!-- Main Content -->
+   <main class="flex-1 overflow-auto p-4 md:p-6" id="mainContent"><!-- Pages rendered here by JS -->
+   </main>
+  </div>
+  <div id="toastContainer"></div>
+  <div id="modalContainer"></div>
+  <script>
+// ========== APP STATE ==========
+let allData = [];
+let currentPage = 'dashboard';
+const SUBJECT_COLORS = ['#5BA4CF','#27AE60','#F39C12','#E74C3C','#8E44AD','#1ABC9C','#E67E22','#3498DB','#2ECC71','#9B59B6','#D35400','#16A085'];
+const EVAL_TYPES = ['Escrita','Oral','Práctica','Conceptual','Desempeño Global','Trabajo Práctico'];
+const TASK_TYPES = ['Tarea','Trabajo Práctico','Evaluación'];
+const DAYS = ['Lunes','Martes','Miércoles','Jueves','Viernes'];
 
-    <script type="text/babel">
-        const { useState, useMemo, useEffect } = React;
-        const { 
-            LayoutDashboard, BookOpen, CheckSquare, UserCircle, 
-            Calendar, Settings, BarChart3, GraduationCap, 
-            Plus, Trash2, ChevronRight, TrendingUp, 
-            AlertCircle, Download, CalendarDays, Clock, 
-            MapPin, CalendarOff, Menu, X, Save, Sparkles, BrainCircuit, Loader2
-        } = lucide;
+// Config
+const defaultConfig = {
+  app_title: 'Mi Escuela',
+  student_name: 'Estudiante',
+  motivational_quote: 'El éxito es la suma de pequeños esfuerzos repetidos día tras día.',
+  background_color: '#E8F4FD',
+  surface_color: '#FFFFFF',
+  text_color: '#1B2A4A',
+  primary_action: '#2C7BB6',
+  secondary_action: '#5BA4CF',
+  font_family: 'DM Sans',
+  font_size: 15
+};
 
-        // Acceso corregido a Recharts para evitar el ReferenceError
-        const { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } = window.Recharts;
+// ========== HELPERS ==========
+function byType(t) { return allData.filter(d => d.type === t); }
+function subjects() { return byType('subject'); }
+function grades() { return byType('grade'); }
+function tasks() { return byType('task'); }
+function attendance() { return byType('attendance'); }
+function teachers() { return byType('teacher'); }
+function scheduleItems() { return byType('schedule'); }
+function trimesterRecords() { return byType('trimester'); }
+function holidays() { return byType('holiday'); }
+function subjectName(id) { const s = subjects().find(x => x.__backendId === id); return s ? s.subject_name : '—'; }
+function subjectColor(id) { const s = subjects().find(x => x.__backendId === id); return s ? (s.subject_color || '#5BA4CF') : '#999'; }
+function formatDate(d) { if (!d) return '—'; const p = d.split('-'); return `${p[2]}/${p[1]}/${p[0]}`; }
+function today() { return new Date().toISOString().slice(0,10); }
+function avg(arr) { if (!arr.length) return 0; return arr.reduce((a,b) => a+b, 0) / arr.length; }
+function isHoliday(dateStr) {
+  return holidays().some(h => {
+    return dateStr >= h.holiday_start && dateStr <= (h.holiday_end || h.holiday_start);
+  });
+}
 
-        // --- Configuración API ---
-        const apiKey = ""; 
-        const MODEL_NAME = "gemini-2.5-flash-preview-09-2025";
+function showToast(msg, type='success') {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type === 'success' ? 'bg-green-600' : type === 'error' ? 'bg-red-500' : 'bg-sky4'}`;
+  t.textContent = msg;
+  c.appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
 
-        const EVAL_TYPES = ['Escrita', 'Oral', 'Práctica', 'Conceptual', 'Desempeño Global', 'Trabajo Práctico'];
+function showModal(html) {
+  const c = document.getElementById('modalContainer');
+  c.innerHTML = `<div class="modal-overlay" onclick="if(event.target===this)closeModal()"><div class="modal-box fade-in">${html}</div></div>`;
+}
+function closeModal() { document.getElementById('modalContainer').innerHTML = ''; }
 
-        function App() {
-            const [activeTab, setActiveTab] = useState('dashboard');
-            const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-            const [isAiLoading, setIsAiLoading] = useState(false);
-            const [aiResponse, setAiResponse] = useState(null);
-            
-            const [materias, setMaterias] = useState([
-                { id: '1', nombre: 'Matemática', profesor: 'García', color: '#3b82f6' },
-                { id: '2', nombre: 'Física', profesor: 'Rodríguez', color: '#8b5cf6' },
-                { id: '3', nombre: 'Lengua', profesor: 'Sánchez', color: '#ec4899' },
-            ]);
-            
-            const [evaluaciones, setEvaluaciones] = useState([
-                { id: 'e1', materiaId: '1', titulo: 'Parcial Álgebra', fecha: '2024-05-15', tipo: 'Escrita', nota: 9, estado: 'Evaluado', trimestre: 1 },
-                { id: 'e2', materiaId: '2', titulo: 'TP Cinemática', fecha: '2024-05-20', tipo: 'Trabajo Práctico', nota: null, estado: 'Pendiente', trimestre: 1 },
-            ]);
+function closeMobileMenu() {
+  document.getElementById('sidebar').classList.remove('mobile-open');
+  const overlay = document.getElementById('mobileOverlay');
+  if (overlay) overlay.classList.remove('show');
+}
 
-            const [inasistencias, setInasistencias] = useState({ justificadas: 2, injustificadas: 1, tardanzas: 3 });
+function openMobileMenu() {
+  document.getElementById('sidebar').classList.add('mobile-open');
+  const overlay = document.getElementById('mobileOverlay');
+  if (overlay) overlay.classList.add('show');
+}
 
-            const promedioGeneral = useMemo(() => {
-                const notasValidas = evaluaciones.filter(e => e.nota !== null).map(e => e.nota);
-                return notasValidas.length === 0 ? 0 : (notasValidas.reduce((a, b) => a + b, 0) / notasValidas.length).toFixed(2);
-            }, [evaluaciones]);
+// ========== NAVIGATION ==========
+document.getElementById('navList').addEventListener('click', e => {
+  const btn = e.target.closest('[data-page]');
+  if (!btn) return;
+  currentPage = btn.dataset.page;
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  btn.classList.add('active');
+  renderPage();
+  closeMobileMenu();
+});
+document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+  openMobileMenu();
+});
 
-            // --- Funciones de Gemini ---
-            const callGemini = async (prompt, systemPrompt = "") => {
-                setIsAiLoading(true);
-                let retries = 0;
-                const maxRetries = 5;
+// ========== RENDER PAGES ==========
+function renderPage() {
+  const m = document.getElementById('mainContent');
+  m.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'fade-in';
+  switch(currentPage) {
+    case 'dashboard': div.innerHTML = renderDashboard(); break;
+    case 'subjects': div.innerHTML = renderSubjects(); break;
+    case 'grades': div.innerHTML = renderGrades(); break;
+    case 'tasks': div.innerHTML = renderTasks(); break;
+    case 'attendance': div.innerHTML = renderAttendance(); break;
+    case 'teachers': div.innerHTML = renderTeachers(); break;
+    case 'schedule': div.innerHTML = renderSchedule(); break;
+    case 'stats': div.innerHTML = renderStats(); break;
+    case 'trimesters': div.innerHTML = renderTrimesters(); break;
+    case 'holidays': div.innerHTML = renderHolidays(); break;
+  }
+  m.appendChild(div);
+  lucide.createIcons();
+  bindPageEvents();
+}
 
-                const executeRequest = async () => {
-                    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL_NAME}:generateContent?key=${apiKey}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({
-                            contents: [{ parts: [{ text: prompt }] }],
-                            systemInstruction: { parts: [{ text: systemPrompt }] }
-                        })
-                    });
+// ========== DASHBOARD ==========
+function renderDashboard() {
+  const cfg = window.elementSdk?.config || defaultConfig;
+  const g = grades().filter(x => x.grade_value && x.grade_value !== 'PENDIENTE');
+  const allGrades = g.map(x => parseFloat(x.grade_value)).filter(x => !isNaN(x));
+  const generalAvg = allGrades.length ? avg(allGrades).toFixed(2) : '—';
 
-                    if (!response.ok) throw new Error('API Error');
-                    const data = await response.json();
-                    return data.candidates?.[0]?.content?.parts?.[0]?.text;
-                };
+  // Per subject averages
+  const subjAvgs = [];
+  subjects().forEach(s => {
+    const sg = g.filter(x => x.task_subject === s.__backendId).map(x => parseFloat(x.grade_value)).filter(x => !isNaN(x));
+    if (sg.length) subjAvgs.push({ name: s.subject_name, avg: avg(sg), color: s.subject_color || '#5BA4CF' });
+  });
+  subjAvgs.sort((a,b) => b.avg - a.avg);
+  const top3 = subjAvgs.slice(0,3);
+  const lowest = subjAvgs.length ? subjAvgs[subjAvgs.length-1] : null;
 
-                while (retries < maxRetries) {
-                    try {
-                        const result = await executeRequest();
-                        setAiResponse(result);
-                        setIsAiLoading(false);
-                        return;
-                    } catch (err) {
-                        retries++;
-                        await new Promise(res => setTimeout(res, Math.pow(2, retries) * 1000));
-                    }
-                }
-                setAiResponse("Hubo un error al conectar con Gemini. Por favor, intenta de nuevo.");
-                setIsAiLoading(false);
-            };
+  // Upcoming tasks
+  const td = today();
+  const upcoming = tasks().filter(t => t.task_date >= td && t.task_status !== 'Evaluado').sort((a,b) => a.task_date.localeCompare(b.task_date)).slice(0,3);
 
-            const generateStudyPlan = (evalId) => {
-                const ev = evaluaciones.find(e => e.id === evalId);
-                const materia = materias.find(m => m.id === ev.materiaId);
-                const prompt = `Crea un plan de estudio para: ${ev.titulo} (${materia.nombre}). Tipo: ${ev.tipo}. Fecha: ${ev.fecha}. Sé breve, motivador y usa técnicas de estudio.`;
-                const system = "Eres un mentor académico experto.";
-                callGemini(prompt, system);
-            };
+  // Attendance
+  const att = attendance();
+  const absJ = att.filter(a => a.attendance_type === 'Inasistencia' && a.attendance_justified).length;
+  const absU = att.filter(a => a.attendance_type === 'Inasistencia' && !a.attendance_justified).length;
+  const tard = att.filter(a => a.attendance_type === 'Tardanza').length;
 
-            const handleAddEvaluacion = (e) => {
-                e.preventDefault();
-                const formData = new FormData(e.target);
-                const newEval = {
-                    id: Date.now().toString(),
-                    materiaId: formData.get('materiaId'),
-                    titulo: formData.get('titulo'),
-                    fecha: formData.get('fecha'),
-                    tipo: formData.get('tipo'),
-                    nota: null,
-                    estado: 'Pendiente',
-                    trimestre: 2
-                };
-                setEvaluaciones([...evaluaciones, newEval]);
-                e.target.reset();
-            };
+  // Performance indicator
+  const avgNum = parseFloat(generalAvg);
+  let perfLabel = '—', perfColor = '#999';
+  if (!isNaN(avgNum)) {
+    if (avgNum >= 9) { perfLabel = 'Excelente'; perfColor = '#27AE60'; }
+    else if (avgNum >= 7) { perfLabel = 'Muy Bueno'; perfColor = '#2C7BB6'; }
+    else if (avgNum >= 6) { perfLabel = 'Bueno'; perfColor = '#F39C12'; }
+    else { perfLabel = 'Necesita Mejorar'; perfColor = '#E74C3C'; }
+  }
 
-            useEffect(() => {
-                lucide.createIcons();
-            }, [activeTab, isSidebarOpen, aiResponse]);
+  // Trimester evolution chart
+  let chartHtml = '';
+  for (let tr = 1; tr <= 3; tr++) {
+    const tg = g.filter(x => x.grade_trimester === tr).map(x => parseFloat(x.grade_value)).filter(x => !isNaN(x));
+    const tAvg = tg.length ? avg(tg) : 0;
+    const h = tAvg * 10;
+    chartHtml += `<div class="flex flex-col items-center gap-1">
+      <div class="w-12 bg-sky2 rounded-t-lg relative" style="height:100px">
+        <div class="chart-bar absolute bottom-0 w-full rounded-t-lg" style="height:${h}%;background:${tAvg >= 7 ? '#2C7BB6' : tAvg >= 6 ? '#F39C12' : '#E74C3C'}"></div>
+      </div>
+      <span class="text-xs font-semibold">${tAvg ? tAvg.toFixed(1) : '—'}</span>
+      <span class="text-xs text-textSub">${tr}° Trim</span>
+    </div>`;
+  }
 
-            return (
-                <div className="flex h-screen overflow-hidden">
-                    {/* Botón Mobile */}
-                    <button onClick={() => setIsSidebarOpen(!isSidebarOpen)} className="md:hidden fixed bottom-6 right-6 z-50 p-4 bg-blue-600 text-white rounded-full shadow-2xl">
-                        {isSidebarOpen ? <i data-lucide="X"></i> : <i data-lucide="Menu"></i>}
-                    </button>
+  return `
+    <div class="mb-5">
+      <h2 class="font-display text-2xl text-sky5">Bienvenido, ${cfg.student_name || 'Estudiante'}</h2>
+      <p class="text-textSub text-sm mt-1 italic">"${cfg.motivational_quote || defaultConfig.motivational_quote}"</p>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="card p-4 text-center">
+        <p class="text-xs text-textSub uppercase tracking-wide mb-1">Promedio General</p>
+        <p class="text-3xl font-bold" style="color:${perfColor}">${generalAvg}</p>
+        <span class="badge mt-2" style="background:${perfColor}22;color:${perfColor}">${perfLabel}</span>
+      </div>
+      <div class="card p-4">
+        <p class="text-xs text-textSub uppercase tracking-wide mb-2">Top Materias</p>
+        ${top3.map((s,i) => `<div class="flex items-center gap-2 mb-1"><span class="w-2 h-2 rounded-full" style="background:${s.color}"></span><span class="text-sm">${s.name}</span><span class="ml-auto font-bold text-sm">${s.avg.toFixed(1)}</span></div>`).join('')}
+        ${lowest ? `<div class="mt-2 pt-2 border-t border-sky1 flex items-center gap-2"><span class="w-2 h-2 rounded-full" style="background:${lowest.color}"></span><span class="text-sm text-textSub">Más baja: ${lowest.name}</span><span class="ml-auto font-bold text-sm text-warning">${lowest.avg.toFixed(1)}</span></div>` : ''}
+      </div>
+      <div class="card p-4">
+        <p class="text-xs text-textSub uppercase tracking-wide mb-2">Asistencia</p>
+        <div class="flex gap-3 mt-1">
+          <div class="text-center"><p class="text-xl font-bold text-danger">${absU}</p><p class="text-xs text-textSub">Injustif.</p></div>
+          <div class="text-center"><p class="text-xl font-bold text-warning">${absJ}</p><p class="text-xs text-textSub">Justif.</p></div>
+          <div class="text-center"><p class="text-xl font-bold text-sky4">${tard}</p><p class="text-xs text-textSub">Tardanzas</p></div>
+        </div>
+        ${absU + absJ >= 20 ? `<p class="text-xs text-danger mt-2 font-semibold">⚠️ Cerca del límite de inasistencias</p>` : ''}
+      </div>
+      <div class="card p-4">
+        <p class="text-xs text-textSub uppercase tracking-wide mb-2">Evolución Trimestral</p>
+        <div class="flex items-end justify-center gap-3 mt-1">${chartHtml}</div>
+      </div>
+    </div>
+    <div class="card p-4">
+      <p class="text-xs text-textSub uppercase tracking-wide mb-3">Próximas Entregas / Evaluaciones</p>
+      ${upcoming.length ? upcoming.map(t => `<div class="flex items-center gap-3 py-2 border-b border-sky1 last:border-0">
+        <span class="w-3 h-3 rounded-full flex-shrink-0" style="background:${subjectColor(t.task_subject)}"></span>
+        <div class="flex-1 min-w-0"><p class="text-sm font-medium truncate">${t.task_title}</p><p class="text-xs text-textSub">${subjectName(t.task_subject)} · ${t.task_type}</p></div>
+        <span class="text-xs font-semibold text-sky4 flex-shrink-0">${formatDate(t.task_date)}</span>
+      </div>`).join('') : '<p class="text-sm text-textSub text-center py-4">No hay entregas próximas 🎉</p>'}
+    </div>`;
+}
 
-                    {/* Sidebar */}
-                    <aside className={`fixed inset-y-0 left-0 z-40 w-72 bg-white border-r p-6 flex flex-col transition-transform md:relative md:translate-x-0 ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-                        <div className="flex items-center space-x-3 mb-10 px-2">
-                            <div className="bg-blue-600 p-2 rounded-xl text-white shadow-lg"><i data-lucide="GraduationCap"></i></div>
-                            <h1 className="text-2xl font-black italic">ELITE<span className="text-blue-600 font-normal">PLAN</span></h1>
-                        </div>
-                        <nav className="space-y-2 flex-1">
-                            {['dashboard', 'materias', 'agenda', 'horario', 'asistencia'].map(tab => (
-                                <button
-                                    key={tab}
-                                    onClick={() => { setActiveTab(tab); setIsSidebarOpen(false); setAiResponse(null); }}
-                                    className={`flex items-center space-x-3 w-full p-4 rounded-2xl transition-all ${
-                                        activeTab === tab ? 'bg-blue-600 text-white shadow-lg' : 'text-slate-500 hover:bg-slate-100'
-                                    }`}
-                                >
-                                    <i data-lucide={
-                                        tab === 'dashboard' ? 'LayoutDashboard' :
-                                        tab === 'materias' ? 'BookOpen' :
-                                        tab === 'agenda' ? 'CheckSquare' :
-                                        tab === 'horario' ? 'Calendar' : 'UserCircle'
-                                    }></i>
-                                    <span className="font-bold capitalize">{tab}</span>
-                                </button>
-                            ))}
-                        </nav>
-                        <div className="mt-6 p-5 bg-slate-900 rounded-3xl text-white text-center">
-                            <p className="text-[10px] text-slate-400 font-bold uppercase mb-1 tracking-widest">Promedio Global</p>
-                            <h3 className="text-2xl font-black">{promedioGeneral}</h3>
-                        </div>
-                    </aside>
+// ========== SUBJECTS ==========
+function renderSubjects() {
+  const subs = subjects();
+  let list = subs.map(s => {
+    const sg = grades().filter(g => g.task_subject === s.__backendId && g.grade_value && g.grade_value !== 'PENDIENTE').map(g => parseFloat(g.grade_value)).filter(x => !isNaN(x));
+    const a = sg.length ? avg(sg).toFixed(1) : '—';
+    const pending = grades().filter(g => g.task_subject === s.__backendId && g.grade_value === 'PENDIENTE').length;
+    return `<div class="card p-4 flex items-center gap-4">
+      <div class="w-10 h-10 rounded-lg flex items-center justify-center text-white font-bold text-lg flex-shrink-0" style="background:${s.subject_color || '#5BA4CF'}">${(s.subject_name||'?')[0]}</div>
+      <div class="flex-1 min-w-0">
+        <p class="font-semibold truncate">${s.subject_name}</p>
+        <p class="text-xs text-textSub">Promedio: ${a} ${pending ? `· <span class="text-warning">${pending} pendiente(s)</span>` : ''}</p>
+      </div>
+      <div class="flex gap-2 flex-shrink-0">
+        <button class="btn btn-secondary text-xs" onclick="editSubject('${s.__backendId}')"><i data-lucide="edit" class="w-3.5 h-3.5"></i></button>
+        <button class="btn btn-danger text-xs" onclick="confirmDelete('${s.__backendId}','subject')"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      </div>
+    </div>`;
+  }).join('');
 
-                    {/* Contenido */}
-                    <main className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50">
-                        <header className="sticky top-0 z-20 bg-white/80 backdrop-blur-md px-8 py-5 flex justify-between items-center border-b">
-                            <h2 className="text-xl font-bold capitalize">{activeTab}</h2>
-                            <div className="flex items-center space-x-4">
-                                <div className="text-right hidden sm:block">
-                                    <p className="text-[10px] font-black text-slate-400 uppercase">Nico - 5to Año</p>
-                                    <p className="text-[9px] text-blue-600 italic">Gemini 2.5 Flash Activo</p>
-                                </div>
-                                <div className="w-10 h-10 rounded-2xl bg-blue-100 flex items-center justify-center text-blue-600 shadow-sm"><i data-lucide="UserCircle"></i></div>
-                            </div>
-                        </header>
+  return `<div class="flex items-center justify-between mb-5">
+    <h2 class="font-display text-xl text-sky5">Materias</h2>
+    <button class="btn btn-primary flex items-center gap-2" onclick="showSubjectForm()"><i data-lucide="plus" class="w-4 h-4"></i> Nueva Materia</button>
+  </div>
+  <div class="grid gap-3">${list || '<p class="text-textSub text-center py-8">No hay materias registradas. ¡Agregá la primera!</p>'}</div>`;
+}
 
-                        <div className="p-8 max-w-6xl mx-auto">
-                            {/* Panel IA */}
-                            {aiResponse && (
-                                <div className="mb-8 p-6 bg-indigo-50 border border-indigo-100 rounded-[2rem] shadow-sm relative animate-in slide-in-from-top duration-300">
-                                    <button onClick={() => setAiResponse(null)} className="absolute top-4 right-4 text-indigo-400 hover:text-indigo-600"><i data-lucide="X"></i></button>
-                                    <div className="flex items-center space-x-2 mb-3 text-indigo-700">
-                                        <i data-lucide="BrainCircuit"></i>
-                                        <h4 className="font-black text-sm uppercase">Plan de Estudio sugerido</h4>
-                                    </div>
-                                    <p className="text-indigo-900 text-sm whitespace-pre-wrap leading-relaxed">{aiResponse}</p>
-                                </div>
-                            )}
+// ========== GRADES ==========
+function renderGrades() {
+  const subs = subjects();
+  const trs = [1,2,3];
+  const trimRecs = trimesterRecords();
 
-                            {activeTab === 'dashboard' && (
-                                <div className="space-y-8">
-                                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                                        {[
-                                            { label: 'Promedio', val: promedioGeneral, col: 'text-blue-600' },
-                                            { label: 'Asistencia', val: '94%', col: 'text-emerald-500' },
-                                            { label: 'Faltas', val: inasistencias.injustificadas, col: 'text-red-500' },
-                                            { label: 'Próximo Examen', val: '5 días', col: 'text-amber-500' }
-                                        ].map((k, i) => (
-                                            <div key={i} className="bg-white p-6 rounded-3xl shadow-sm border border-slate-100">
-                                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">{k.label}</p>
-                                                <h3 className={`text-3xl font-black ${k.col}`}>{k.val}</h3>
-                                            </div>
-                                        ))}
-                                    </div>
-                                    
-                                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
-                                        <h4 className="font-bold mb-6 text-slate-700">Rendimiento Histórico</h4>
-                                        <div className="h-64">
-                                            <ResponsiveContainer width="100%" height="100%">
-                                                <LineChart data={[{t: 'T1', n: 8.5}, {t: 'T2', n: 9.2}, {t: 'T3', n: 9.0}]}>
-                                                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                                                    <XAxis dataKey="t" axisLine={false} tickLine={false} />
-                                                    <YAxis domain={[0, 10]} axisLine={false} tickLine={false} />
-                                                    <Tooltip contentStyle={{borderRadius: '16px', border: 'none', boxShadow: '0 10px 15px -3px rgb(0 0 0 / 0.1)'}} />
-                                                    <Line type="monotone" dataKey="n" stroke="#2563eb" strokeWidth={4} dot={{r: 6, fill: '#2563eb', strokeWidth: 0}} />
-                                                </LineChart>
-                                            </ResponsiveContainer>
-                                        </div>
-                                    </div>
-                                </div>
-                            )}
+  let content = '';
+  subs.forEach(s => {
+    trs.forEach(tr => {
+      const trimRec = trimRecs.find(t => t.trimester_number === tr);
+      const closed = trimRec?.trimester_closed;
+      const sg = grades().filter(g => g.task_subject === s.__backendId && g.grade_trimester === tr);
+      if (!sg.length && !closed) return;
+      const nums = sg.map(g => parseFloat(g.grade_value)).filter(x => !isNaN(x));
+      const a = nums.length ? avg(nums).toFixed(2) : '—';
 
-                            {activeTab === 'agenda' && (
-                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                                    <div className="bg-white p-8 rounded-[2rem] shadow-sm border border-slate-100 h-fit">
-                                        <h3 className="text-lg font-black mb-6">Agendar Examen</h3>
-                                        <form onSubmit={handleAddEvaluacion} className="space-y-4">
-                                            <select name="materiaId" className="w-full p-4 bg-slate-50 rounded-2xl outline-none font-medium">
-                                                {materias.map(m => <option key={m.id} value={m.id}>{m.nombre}</option>)}
-                                            </select>
-                                            <input name="titulo" required placeholder="Título (ej: Parcial Álgebra)" className="w-full p-4 bg-slate-50 rounded-2xl outline-none" />
-                                            <input type="date" name="fecha" required className="w-full p-4 bg-slate-50 rounded-2xl outline-none" />
-                                            <select name="tipo" className="w-full p-4 bg-slate-50 rounded-2xl outline-none">
-                                                {EVAL_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-                                            </select>
-                                            <button type="submit" className="w-full py-4 bg-blue-600 text-white rounded-2xl font-black shadow-lg shadow-blue-200 hover:bg-blue-700 active:scale-95 transition-all">GURADAR FECHA</button>
-                                        </form>
-                                    </div>
-                                    <div className="lg:col-span-2 space-y-4">
-                                        <h4 className="font-black text-slate-400 text-xs uppercase tracking-widest ml-2">Pendientes</h4>
-                                        {evaluaciones.filter(e => e.estado === 'Pendiente').map(ev => (
-                                            <div key={ev.id} className="bg-white p-5 rounded-3xl border border-slate-100 flex justify-between items-center group hover:border-blue-200 transition-colors">
-                                                <div className="flex items-center space-x-4">
-                                                    <div className="w-12 h-12 bg-blue-50 rounded-2xl flex flex-col items-center justify-center text-blue-600">
-                                                        <span className="text-[10px] font-black">{ev.fecha.split('-')[1]}</span>
-                                                        <span className="text-lg font-black leading-none">{ev.fecha.split('-')[2]}</span>
-                                                    </div>
-                                                    <div>
-                                                        <p className="text-[10px] font-black text-blue-600 uppercase">{materias.find(m => m.id === ev.materiaId)?.nombre}</p>
-                                                        <h4 className="font-bold text-slate-800">{ev.titulo}</h4>
-                                                    </div>
-                                                </div>
-                                                <div className="flex items-center space-x-2">
-                                                    <button 
-                                                        onClick={() => generateStudyPlan(ev.id)}
-                                                        disabled={isAiLoading}
-                                                        className="p-3 bg-indigo-50 text-indigo-600 rounded-2xl hover:bg-indigo-100 transition-all disabled:opacity-50"
-                                                        title="Plan con IA"
-                                                    >
-                                                        {isAiLoading ? <i data-lucide="Loader2" className="animate-spin"></i> : <i data-lucide="Sparkles"></i>}
-                                                    </button>
-                                                    <button onClick={() => setEvaluaciones(evaluaciones.filter(e => e.id !== ev.id))} className="p-3 text-slate-300 hover:text-red-500 transition-colors">
-                                                        <i data-lucide="Trash2"></i>
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
-                            
-                            {['materias', 'horario', 'asistencia'].includes(activeTab) && (
-                                <div className="text-center py-24 bg-white rounded-[3rem] border border-dashed border-slate-200">
-                                    <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 text-slate-300">
-                                        <i data-lucide="Clock"></i>
-                                    </div>
-                                    <h3 className="text-xl font-bold text-slate-400">Sección en construcción</h3>
-                                    <p className="text-slate-300 mt-2 italic text-sm">Nico, estamos trabajando en las estadísticas de {activeTab}.</p>
-                                </div>
-                            )}
-                        </div>
-                    </main>
-                </div>
-            );
+      const rows = sg.map(g => `<tr class="border-b border-sky1">
+        <td class="py-2 px-2 text-sm">${formatDate(g.grade_date)}</td>
+        <td class="py-2 px-2 text-sm">${g.grade_eval_type || '—'}</td>
+        <td class="py-2 px-2 text-sm font-bold ${g.grade_value === 'PENDIENTE' ? 'text-warning' : parseFloat(g.grade_value) >= 7 ? 'text-success' : parseFloat(g.grade_value) >= 4 ? 'text-sky4' : 'text-danger'}">${g.grade_value}</td>
+        <td class="py-2 px-2 text-xs text-textSub">${g.grade_topic ? g.grade_topic : '—'}</td>
+        <td class="py-2 px-2">${!closed ? `<button class="text-sky4 hover:text-sky5 text-xs" onclick="editGrade('${g.__backendId}')"><i data-lucide="edit" class="w-3.5 h-3.5"></i></button>` : ''}</td>
+      </tr>`).join('');
+
+      content += `<div class="mb-2">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="w-2.5 h-2.5 rounded-full" style="background:${s.subject_color || '#5BA4CF'}"></span>
+          <span class="text-sm font-semibold">${s.subject_name} — ${tr}° Trimestre</span>
+          <span class="ml-auto text-sm font-bold">${closed ? `✅ CERRADO — Promedio: ${a}` : `Prom: ${a}`}</span>
+        </div>
+        ${sg.length ? `<table class="w-full text-left"><thead><tr class="text-xs text-textSub"><th class="py-1 px-2">Fecha</th><th class="py-1 px-2">Tipo</th><th class="py-1 px-2">Nota</th><th class="py-1 px-2">Temario</th><th class="py-1 px-2"></th></tr></thead><tbody>${rows}</tbody></table>` : '<p class="text-xs text-textSub ml-5">Sin calificaciones</p>'}
+      </div>`;
+    });
+  });
+
+  return `<div class="flex items-center justify-between mb-5 flex-wrap gap-2">
+    <h2 class="font-display text-xl text-sky5">Calificaciones</h2>
+    <div class="flex gap-2 flex-wrap">
+      <button class="btn btn-secondary flex items-center gap-2 text-xs" onclick="printGrades()"><i data-lucide="printer" class="w-4 h-4"></i> Imprimir</button>
+      <button class="btn btn-primary flex items-center gap-2 text-xs" onclick="showDirectGradeForm()"><i data-lucide="plus" class="w-4 h-4"></i> Agregar</button>
+    </div>
+  </div>
+  <div class="card p-4">${content || '<p class="text-textSub text-center py-8">Agrega calificaciones directas o crea evaluaciones en la Agenda.</p>'}</div>`;
+}
+
+// ========== TASKS / AGENDA ==========
+function renderTasks() {
+  const tk = tasks().sort((a,b) => (a.task_date||'').localeCompare(b.task_date||''));
+  const statuses = { 'Pendiente': 'bg-yellow-100 text-yellow-700', 'Entregado': 'bg-blue-100 text-blue-700', 'Evaluado': 'bg-green-100 text-green-700' };
+
+  const list = tk.map(t => `<div class="flex items-center gap-3 py-3 border-b border-sky1">
+    <span class="w-3 h-3 rounded-full flex-shrink-0" style="background:${subjectColor(t.task_subject)}"></span>
+    <div class="flex-1 min-w-0">
+      <p class="text-sm font-medium truncate">${t.task_title}</p>
+      <p class="text-xs text-textSub">${subjectName(t.task_subject)} · ${t.task_type} · ${formatDate(t.task_date)}</p>
+    </div>
+    <span class="badge ${statuses[t.task_status] || 'bg-gray-100 text-gray-600'} flex-shrink-0">${t.task_status}</span>
+    <div class="flex gap-1 flex-shrink-0">
+      <button class="text-sky4 hover:text-sky5" onclick="editTask('${t.__backendId}')"><i data-lucide="edit" class="w-4 h-4"></i></button>
+      <button class="text-danger hover:text-red-700" onclick="confirmDelete('${t.__backendId}','task')"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+    </div>
+  </div>`).join('');
+
+  return `<div class="flex items-center justify-between mb-5">
+    <h2 class="font-display text-xl text-sky5">Agenda</h2>
+    <button class="btn btn-primary flex items-center gap-2" onclick="showTaskForm()"><i data-lucide="plus" class="w-4 h-4"></i> Nuevo</button>
+  </div>
+  <div class="card p-4">${list || '<p class="text-textSub text-center py-8">No hay tareas ni evaluaciones. ¡Agregá una!</p>'}</div>`;
+}
+
+// ========== ATTENDANCE ==========
+function renderAttendance() {
+  const att = attendance().sort((a,b) => (b.attendance_date||'').localeCompare(a.attendance_date||''));
+  const total = att.length;
+  const absU = att.filter(a => a.attendance_type === 'Inasistencia' && !a.attendance_justified).length;
+  const absJ = att.filter(a => a.attendance_type === 'Inasistencia' && a.attendance_justified).length;
+  const tard = att.filter(a => a.attendance_type === 'Tardanza').length;
+  const limit = 25;
+  const pct = total > 0 ? Math.max(0, 100 - ((absU + absJ) / (total + 180) * 100)).toFixed(1) : '100.0';
+
+  const rows = att.map(a => `<tr class="border-b border-sky1">
+    <td class="py-2 px-2 text-sm">${formatDate(a.attendance_date)}</td>
+    <td class="py-2 px-2 text-sm">${a.attendance_type}</td>
+    <td class="py-2 px-2 text-sm">${a.attendance_type === 'Inasistencia' ? (a.attendance_justified ? '<span class="text-success">Justificada</span>' : '<span class="text-danger">Injustificada</span>') : '—'}</td>
+    <td class="py-2 px-2"><button class="text-danger text-xs" onclick="confirmDelete('${a.__backendId}','attendance')"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button></td>
+  </tr>`).join('');
+
+  return `<div class="flex items-center justify-between mb-5">
+    <h2 class="font-display text-xl text-sky5">Asistencia</h2>
+    <button class="btn btn-primary flex items-center gap-2" onclick="showAttendanceForm()"><i data-lucide="plus" class="w-4 h-4"></i> Registrar</button>
+  </div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+    <div class="card p-3 text-center"><p class="text-2xl font-bold text-danger">${absU}</p><p class="text-xs text-textSub">Injustificadas</p></div>
+    <div class="card p-3 text-center"><p class="text-2xl font-bold text-warning">${absJ}</p><p class="text-xs text-textSub">Justificadas</p></div>
+    <div class="card p-3 text-center"><p class="text-2xl font-bold text-sky4">${tard}</p><p class="text-xs text-textSub">Tardanzas</p></div>
+    <div class="card p-3 text-center"><p class="text-2xl font-bold ${parseFloat(pct) < 85 ? 'text-danger' : 'text-success'}">${pct}%</p><p class="text-xs text-textSub">Asistencia</p></div>
+  </div>
+  ${(absU + absJ) >= 20 ? '<div class="bg-red-50 border border-red-200 rounded-lg p-3 mb-4 text-sm text-danger font-semibold">⚠️ Atención: Te estás acercando al límite de inasistencias permitidas.</div>' : ''}
+  <div class="card p-4 overflow-x-auto"><table class="w-full text-left"><thead><tr class="text-xs text-textSub"><th class="py-1 px-2">Fecha</th><th class="py-1 px-2">Tipo</th><th class="py-1 px-2">Estado</th><th class="py-1 px-2"></th></tr></thead><tbody>${rows}</tbody></table>
+  ${!rows ? '<p class="text-textSub text-center py-4">Sin registros</p>' : ''}</div>`;
+}
+
+// ========== TEACHERS ==========
+function renderTeachers() {
+  const subs = subjects();
+  const tch = teachers();
+  const list = tch.map(t => {
+    const sName = subjectName(t.task_subject);
+    return `<div class="card p-4 flex items-start gap-4">
+      <div class="w-10 h-10 rounded-full bg-sky2 flex items-center justify-center text-sky5 font-bold flex-shrink-0">${(t.teacher_name||'?')[0]}</div>
+      <div class="flex-1 min-w-0">
+        <p class="font-semibold">${t.teacher_name}</p>
+        <p class="text-xs text-textSub">${sName}</p>
+        ${t.teacher_email ? `<p class="text-xs text-sky4 mt-1">${t.teacher_email}</p>` : ''}
+        ${t.teacher_eval_style ? `<p class="text-xs text-textSub mt-1">Evaluación: ${t.teacher_eval_style}</p>` : ''}
+        ${t.teacher_notes ? `<p class="text-xs text-textSub mt-1 italic">${t.teacher_notes}</p>` : ''}
+      </div>
+      <div class="flex gap-2 flex-shrink-0">
+        <button class="btn btn-secondary text-xs" onclick="editTeacher('${t.__backendId}')"><i data-lucide="edit" class="w-3.5 h-3.5"></i></button>
+        <button class="btn btn-danger text-xs" onclick="confirmDelete('${t.__backendId}','teacher')"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="flex items-center justify-between mb-5">
+    <h2 class="font-display text-xl text-sky5">Profesores</h2>
+    <button class="btn btn-primary flex items-center gap-2" onclick="showTeacherForm()"><i data-lucide="plus" class="w-4 h-4"></i> Agregar</button>
+  </div>
+  <div class="grid gap-3">${list || '<p class="text-textSub text-center py-8">No hay profesores registrados.</p>'}</div>`;
+}
+
+// ========== SCHEDULE ==========
+function renderSchedule() {
+  const sc = scheduleItems();
+  const todayStr = today();
+  const holidayToday = isHoliday(todayStr);
+  
+  // Time slots: 7:10-7:50, 7:50-8:30, 8:30-8:45 (break), 8:45-9:25, 9:25-10:05, 10:05-10:20 (break), 10:20-11:00, 11:00-11:40, 11:40-12:20, 12:20-13:00
+  const timeSlots = [
+    { start: '07:10', end: '07:50', label: '7:10-7:50', isBreak: false },
+    { start: '07:50', end: '08:30', label: '7:50-8:30', isBreak: false },
+    { start: '08:30', end: '08:45', label: 'Recreo', isBreak: true },
+    { start: '08:45', end: '09:25', label: '8:45-9:25', isBreak: false },
+    { start: '09:25', end: '10:05', label: '9:25-10:05', isBreak: false },
+    { start: '10:05', end: '10:20', label: 'Recreo', isBreak: true },
+    { start: '10:20', end: '11:00', label: '10:20-11:00', isBreak: false },
+    { start: '11:00', end: '11:40', label: '11:00-11:40', isBreak: false },
+    { start: '11:40', end: '12:20', label: '11:40-12:20', isBreak: false },
+    { start: '12:20', end: '13:00', label: '12:20-13:00', isBreak: false }
+  ];
+
+  let grid = `<div class="overflow-x-auto"><table class="w-full border-collapse"><thead><tr><th class="p-2 text-xs text-textSub w-16">Hora</th>`;
+  DAYS.forEach(d => { grid += `<th class="p-2 text-xs text-textSub text-center">${d}</th>`; });
+  grid += `</tr></thead><tbody>`;
+
+  timeSlots.forEach(slot => {
+    grid += `<tr class="${slot.isBreak ? 'bg-sky1' : ''}"><td class="p-1 text-xs text-textSub text-center border-t border-sky1 font-semibold">${slot.label}</td>`;
+    DAYS.forEach(day => {
+      const items = sc.filter(s => s.schedule_day === day && s.schedule_start <= slot.start && s.schedule_end > slot.start);
+      if (slot.isBreak) {
+        grid += `<td class="p-1 border-t border-sky1"></td>`;
+      } else if (items.length > 0) {
+        const item = items[0];
+        const sName = subjectName(item.schedule_subject);
+        grid += `<td class="p-1 border-t border-sky1"><div class="schedule-cell text-white font-semibold flex items-center justify-center text-xs" style="background:${subjectColor(item.schedule_subject)}">${sName}</div></td>`;
+      } else {
+        grid += `<td class="p-1 border-t border-sky1"><div class="schedule-cell bg-gray-50"></div></td>`;
+      }
+    });
+    grid += `</tr>`;
+  });
+  grid += `</tbody></table></div>`;
+
+  return `<div class="flex items-center justify-between mb-5 flex-wrap gap-2">
+    <h2 class="font-display text-xl text-sky5">Horario Semanal</h2>
+    <div class="flex gap-2 flex-wrap">
+      <button class="btn btn-secondary flex items-center gap-2 text-xs" onclick="printSchedule()"><i data-lucide="printer" class="w-4 h-4"></i> Imprimir</button>
+      <button class="btn btn-primary flex items-center gap-2 text-xs" onclick="showScheduleForm()"><i data-lucide="plus" class="w-4 h-4"></i> Agregar</button>
+    </div>
+  </div>
+  ${holidayToday ? '<div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4 text-sm text-warning font-semibold">☀️ Hoy es día sin clases (feriado/vacaciones)</div>' : ''}
+  <div class="card p-4">${grid}</div>`;
+}
+
+function printSchedule() {
+  window.print();
+}
+
+// ========== STATS ==========
+function renderStats() {
+  const subs = subjects();
+  const g = grades().filter(x => x.grade_value && x.grade_value !== 'PENDIENTE');
+
+  // Per subject per trimester
+  let evolutionHtml = '';
+  subs.forEach(s => {
+    let bars = '';
+    for (let tr = 1; tr <= 3; tr++) {
+      const sg = g.filter(x => x.task_subject === s.__backendId && x.grade_trimester === tr).map(x => parseFloat(x.grade_value)).filter(x => !isNaN(x));
+      const a = sg.length ? avg(sg) : 0;
+      bars += `<div class="flex flex-col items-center gap-1">
+        <div class="w-8 bg-sky1 rounded-t" style="height:80px;position:relative">
+          <div class="chart-bar absolute bottom-0 w-full rounded-t" style="height:${a*10}%;background:${s.subject_color || '#5BA4CF'}"></div>
+        </div>
+        <span class="text-xs font-semibold">${a ? a.toFixed(1) : '—'}</span>
+        <span class="text-xs text-textSub">${tr}°T</span>
+      </div>`;
+    }
+    evolutionHtml += `<div class="card p-4"><p class="text-sm font-semibold mb-3" style="color:${s.subject_color || '#5BA4CF'}">${s.subject_name}</p><div class="flex items-end justify-center gap-4">${bars}</div></div>`;
+  });
+
+  // Grade distribution
+  let distHtml = '';
+  const dist = {};
+  for (let i = 1; i <= 10; i++) dist[i] = 0;
+  g.forEach(x => { const v = Math.round(parseFloat(x.grade_value)); if (v >= 1 && v <= 10) dist[v]++; });
+  const maxDist = Math.max(...Object.values(dist), 1);
+  for (let i = 10; i >= 1; i--) {
+    distHtml += `<div class="flex items-center gap-2"><span class="w-6 text-xs text-right font-semibold">${i}</span><div class="flex-1 bg-sky1 rounded-full h-5 overflow-hidden"><div class="h-full rounded-full" style="width:${(dist[i]/maxDist)*100}%;background:${i >= 7 ? '#27AE60' : i >= 4 ? '#F39C12' : '#E74C3C'}"></div></div><span class="text-xs text-textSub w-6">${dist[i]}</span></div>`;
+  }
+
+  // Prediction
+  let predHtml = '';
+  subs.forEach(s => {
+    const trAvgs = [];
+    for (let tr = 1; tr <= 3; tr++) {
+      const sg = g.filter(x => x.task_subject === s.__backendId && x.grade_trimester === tr).map(x => parseFloat(x.grade_value)).filter(x => !isNaN(x));
+      if (sg.length) trAvgs.push(avg(sg));
+    }
+    if (trAvgs.length >= 2) {
+      const trend = trAvgs[trAvgs.length-1] - trAvgs[trAvgs.length-2];
+      const pred = Math.min(10, Math.max(1, trAvgs[trAvgs.length-1] + trend)).toFixed(1);
+      predHtml += `<div class="flex items-center gap-2 py-1"><span class="w-3 h-3 rounded-full" style="background:${s.subject_color}"></span><span class="text-sm flex-1">${s.subject_name}</span><span class="text-sm font-bold">${pred}</span><span class="text-xs ${trend >= 0 ? 'text-success' : 'text-danger'}">${trend >= 0 ? '↑' : '↓'}</span></div>`;
+    }
+  });
+
+  return `<h2 class="font-display text-xl text-sky5 mb-5">Estadísticas Avanzadas</h2>
+  <div class="mb-6">
+    <h3 class="text-sm font-semibold text-textSub uppercase mb-3">Evolución por Materia</h3>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">${evolutionHtml || '<p class="text-textSub">Sin datos suficientes</p>'}</div>
+  </div>
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div class="card p-4">
+      <h3 class="text-sm font-semibold text-textSub uppercase mb-3">Distribución de Notas</h3>
+      <div class="flex flex-col gap-1.5">${distHtml}</div>
+    </div>
+    <div class="card p-4">
+      <h3 class="text-sm font-semibold text-textSub uppercase mb-3">Predicción de Promedio Final</h3>
+      ${predHtml || '<p class="text-sm text-textSub">Se necesitan al menos 2 trimestres con notas para predecir.</p>'}
+    </div>
+  </div>`;
+}
+
+// ========== TRIMESTERS ==========
+function renderTrimesters() {
+  const trs = trimesterRecords().sort((a,b) => a.trimester_number - b.trimester_number);
+  const list = [1,2,3].map(n => {
+    const rec = trs.find(t => t.trimester_number === n);
+    return `<div class="card p-4">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold">${n}° Trimestre</h3>
+        ${rec?.trimester_closed ? '<span class="badge bg-green-100 text-green-700">Cerrado</span>' : '<span class="badge bg-yellow-100 text-yellow-700">Abierto</span>'}
+      </div>
+      ${rec ? `<p class="text-sm text-textSub">Inicio: ${formatDate(rec.trimester_start)}</p><p class="text-sm text-textSub">Fin: ${formatDate(rec.trimester_end)}</p>
+        <div class="flex gap-2 mt-3">
+          <button class="btn btn-secondary text-xs" onclick="editTrimester('${rec.__backendId}')">Editar Fechas</button>
+          ${!rec.trimester_closed ? `<button class="btn btn-primary text-xs" onclick="closeTrimester('${rec.__backendId}')">Cerrar Trimestre</button>` : `<button class="btn btn-secondary text-xs" onclick="reopenTrimester('${rec.__backendId}')">Reabrir</button>`}
+        </div>` : `<p class="text-sm text-textSub mb-3">Sin fechas definidas</p><button class="btn btn-primary text-xs" onclick="showTrimesterForm(${n})">Definir Fechas</button>`}
+    </div>`;
+  }).join('');
+
+  return `<h2 class="font-display text-xl text-sky5 mb-5">Trimestres</h2>
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">${list}</div>`;
+}
+
+// ========== HOLIDAYS ==========
+function renderHolidays() {
+  const hols = holidays().sort((a,b) => (a.holiday_start||'').localeCompare(b.holiday_start||''));
+  const types = { 'Vacaciones': 'bg-blue-100 text-blue-700', 'Feriado': 'bg-red-100 text-red-700', 'Día No Laborable': 'bg-yellow-100 text-yellow-700' };
+
+  const list = hols.map(h => `<div class="flex items-center gap-3 py-2 border-b border-sky1">
+    <span class="badge ${types[h.holiday_type] || 'bg-gray-100 text-gray-600'}">${h.holiday_type}</span>
+    <div class="flex-1 min-w-0"><p class="text-sm font-medium truncate">${h.holiday_name}</p><p class="text-xs text-textSub">${formatDate(h.holiday_start)}${h.holiday_end && h.holiday_end !== h.holiday_start ? ` — ${formatDate(h.holiday_end)}` : ''}</p></div>
+    <button class="text-danger text-xs" onclick="confirmDelete('${h.__backendId}','holiday')"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+  </div>`).join('');
+
+  return `<div class="flex items-center justify-between mb-5">
+    <h2 class="font-display text-xl text-sky5">Vacaciones, Feriados y Días Sin Clases</h2>
+    <button class="btn btn-primary flex items-center gap-2" onclick="showHolidayForm()"><i data-lucide="plus" class="w-4 h-4"></i> Agregar</button>
+  </div>
+  <div class="card p-4">${list || '<p class="text-textSub text-center py-8">No hay fechas registradas.</p>'}</div>`;
+}
+
+// ========== FORMS ==========
+function subjectOptions(selected) {
+  return subjects().map(s => `<option value="${s.__backendId}" ${selected === s.__backendId ? 'selected' : ''}>${s.subject_name}</option>`).join('');
+}
+
+window.showSubjectForm = (editId) => {
+  const s = editId ? allData.find(d => d.__backendId === editId) : null;
+  const ci = s ? SUBJECT_COLORS.indexOf(s.subject_color) : subjects().length % SUBJECT_COLORS.length;
+  const colorOpts = SUBJECT_COLORS.map((c,i) => `<label class="w-8 h-8 rounded-full cursor-pointer border-2 ${i === ci ? 'border-sky5 scale-110' : 'border-transparent'}" style="background:${c}"><input type="radio" name="scolor" value="${c}" class="hidden" ${i === ci ? 'checked' : ''}></label>`).join('');
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">${s ? 'Editar' : 'Nueva'} Materia</h3>
+    <form id="subjectForm" class="flex flex-col gap-3">
+      <div><label class="text-xs text-textSub font-semibold" for="sf_name">Nombre</label><input id="sf_name" type="text" value="${s?.subject_name || ''}" required></div>
+      <div><label class="text-xs text-textSub font-semibold">Color</label><div class="flex gap-2 flex-wrap mt-1">${colorOpts}</div></div>
+      <div class="flex gap-2 justify-end mt-2">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">${s ? 'Guardar' : 'Crear'}</button>
+      </div>
+    </form>`);
+  document.getElementById('subjectForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = document.getElementById('sf_name').value.trim();
+    const color = document.querySelector('input[name="scolor"]:checked')?.value || SUBJECT_COLORS[0];
+    if (!name) return;
+    const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Guardando...';
+    if (s) {
+      await window.dataSdk.update({...s, subject_name: name, subject_color: color});
+    } else {
+      if (allData.length >= 999) { showToast('Límite de registros alcanzado','error'); closeModal(); return; }
+      await window.dataSdk.create({ type: 'subject', subject_name: name, subject_color: color });
+    }
+    closeModal(); showToast(s ? 'Materia actualizada' : 'Materia creada');
+  });
+};
+window.editSubject = (id) => showSubjectForm(id);
+
+window.showTaskForm = (editId) => {
+  const t = editId ? allData.find(d => d.__backendId === editId) : null;
+  const evalTypeSelect = `<div id="evalTypeGroup" class="${!t || t.task_type !== 'Evaluación' ? 'hidden' : ''}"><label class="text-xs text-textSub font-semibold" for="tf_eval_type">Tipo de Evaluación</label><select id="tf_eval_type">${EVAL_TYPES.map(e => `<option ${t?.grade_eval_type === e ? 'selected' : ''}>${e}</option>`).join('')}</select></div>`;
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">${t ? 'Editar' : 'Nueva'} Entrada</h3>
+    <form id="taskForm" class="flex flex-col gap-3">
+      <div><label class="text-xs text-textSub font-semibold" for="tf_title">Título</label><input id="tf_title" type="text" value="${t?.task_title || ''}" required></div>
+      <div><label class="text-xs text-textSub font-semibold" for="tf_subject">Materia</label><select id="tf_subject" required><option value="">Seleccionar...</option>${subjectOptions(t?.task_subject)}</select></div>
+      <div><label class="text-xs text-textSub font-semibold" for="tf_date">Fecha</label><input id="tf_date" type="date" value="${t?.task_date || today()}" required></div>
+      <div><label class="text-xs text-textSub font-semibold" for="tf_type">Tipo</label><select id="tf_type">${TASK_TYPES.map(tp => `<option ${t?.task_type === tp ? 'selected' : ''}>${tp}</option>`).join('')}</select></div>
+      ${evalTypeSelect}
+      <div><label class="text-xs text-textSub font-semibold" for="tf_status">Estado</label><select id="tf_status"><option ${t?.task_status === 'Pendiente' ? 'selected' : ''}>Pendiente</option><option ${t?.task_status === 'Entregado' ? 'selected' : ''}>Entregado</option><option ${t?.task_status === 'Evaluado' ? 'selected' : ''}>Evaluado</option></select></div>
+      <div><label class="text-xs text-textSub font-semibold" for="tf_topic">Temario / Temas</label><input id="tf_topic" type="text" value="${t?.task_topic || ''}" placeholder="Ej: Capítulo 1-3, Función cuadrática"></div>
+      <div><label class="text-xs text-textSub font-semibold" for="tf_info">Información Extra (Opcional)</label><textarea id="tf_info" rows="2" placeholder="Notas, instrucciones, observaciones...">${t?.task_info || ''}</textarea></div>
+      <div class="flex gap-2 justify-end mt-2">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">${t ? 'Guardar' : 'Crear'}</button>
+      </div>
+    </form>`);
+  // Show/hide eval type based on task type
+  document.getElementById('tf_type').addEventListener('change', e => {
+    document.getElementById('evalTypeGroup').classList.toggle('hidden', e.target.value !== 'Evaluación');
+  });
+  document.getElementById('taskForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const title = document.getElementById('tf_title').value.trim();
+    const subject = document.getElementById('tf_subject').value;
+    const date = document.getElementById('tf_date').value;
+    const type = document.getElementById('tf_type').value;
+    const status = document.getElementById('tf_status').value;
+    const topic = document.getElementById('tf_topic').value.trim();
+    const info = document.getElementById('tf_info').value.trim();
+    const evalType = type === 'Evaluación' ? document.getElementById('tf_eval_type').value : (type === 'Trabajo Práctico' ? 'Trabajo Práctico' : '');
+    if (!title || !subject) return;
+    const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Guardando...';
+
+    // Determine trimester
+    let trimester = 1;
+    const trimRecs = trimesterRecords();
+    for (const tr of trimRecs) {
+      if (date >= tr.trimester_start && date <= tr.trimester_end) { trimester = tr.trimester_number; break; }
+    }
+
+    if (t) {
+      await window.dataSdk.update({...t, task_title: title, task_subject: subject, task_date: date, task_type: type, task_status: status, grade_eval_type: evalType, task_topic: topic, task_info: info});
+      // Update linked grade
+      const linkedGrade = grades().find(g => g.grade_linked_task === t.__backendId);
+      if (linkedGrade) {
+        await window.dataSdk.update({...linkedGrade, task_subject: subject, grade_date: date, grade_trimester: trimester, grade_eval_type: evalType || linkedGrade.grade_eval_type, grade_topic: topic});
+      }
+    } else {
+      if (allData.length >= 998) { showToast('Límite de registros alcanzado','error'); closeModal(); return; }
+      // Create task
+      await window.dataSdk.create({ type: 'task', task_title: title, task_subject: subject, task_date: date, task_type: type, task_status: status, grade_eval_type: evalType, task_topic: topic, task_info: info });
+    }
+    closeModal(); showToast(t ? 'Entrada actualizada' : 'Entrada creada');
+  });
+};
+window.editTask = (id) => showTaskForm(id);
+
+window.editGrade = (id) => {
+  const g = allData.find(d => d.__backendId === id);
+  if (!g) return;
+  const linkedTask = g.grade_linked_task ? tasks().find(t => t.__backendId === g.grade_linked_task) : null;
+  const taskInfo = linkedTask ? `<p class="text-xs text-textSub mb-2">📌 Vinculado a: <strong>${linkedTask.task_title}</strong></p>` : '';
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">Calificar</h3>
+    <form id="gradeForm" class="flex flex-col gap-3">
+      ${taskInfo}
+      <p class="text-sm text-textSub">${subjectName(g.task_subject)} — ${g.grade_eval_type || 'Sin tipo'}</p>
+      <div><label class="text-xs text-textSub font-semibold" for="gf_value">Nota (1-10 o PENDIENTE)</label><input id="gf_value" type="text" value="${g.grade_value || 'PENDIENTE'}" required></div>
+      <div><label class="text-xs text-textSub font-semibold" for="gf_topic">Temario (Opcional)</label><input id="gf_topic" type="text" value="${g.grade_topic || ''}" placeholder="Ej: Capítulo 1-3"></div>
+      <div><label class="text-xs text-textSub font-semibold" for="gf_info">Observaciones (Opcional)</label><textarea id="gf_info" rows="2" placeholder="Notas sobre el desempeño...">${g.grade_info || ''}</textarea></div>
+      <div class="flex gap-2 justify-end mt-2">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>`);
+  document.getElementById('gradeForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    let val = document.getElementById('gf_value').value.trim().toUpperCase();
+    if (val !== 'PENDIENTE') {
+      const num = parseFloat(val);
+      if (isNaN(num) || num < 1 || num > 10) { showToast('Ingresá un número entre 1 y 10','error'); return; }
+      val = num.toString();
+    }
+    const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Guardando...';
+    const topic = document.getElementById('gf_topic').value.trim();
+    const info = document.getElementById('gf_info').value.trim();
+    await window.dataSdk.update({...g, grade_value: val, grade_topic: topic, grade_info: info});
+    // If grade is set and there's a linked task, mark it as Evaluado
+    if (val !== 'PENDIENTE' && g.grade_linked_task) {
+      const linkedTask = tasks().find(t => t.__backendId === g.grade_linked_task);
+      if (linkedTask && linkedTask.task_status !== 'Evaluado') {
+        await window.dataSdk.update({...linkedTask, task_status: 'Evaluado'});
+      }
+    }
+    closeModal(); showToast('Nota actualizada');
+  });
+};
+
+window.showDirectGradeForm = () => {
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">Agregar Calificación Directa</h3>
+    <form id="directGradeForm" class="flex flex-col gap-3">
+      <div><label class="text-xs text-textSub font-semibold" for="dgf_subject">Materia</label><select id="dgf_subject" required><option value="">Seleccionar...</option>${subjectOptions()}</select></div>
+      <div><label class="text-xs text-textSub font-semibold" for="dgf_date">Fecha</label><input id="dgf_date" type="date" value="${today()}" required></div>
+      <div><label class="text-xs text-textSub font-semibold" for="dgf_eval_type">Tipo de Evaluación</label><select id="dgf_eval_type">${EVAL_TYPES.map(e => `<option>${e}</option>`).join('')}</select></div>
+      <div><label class="text-xs text-textSub font-semibold" for="dgf_value">Nota (1-10)</label><input id="dgf_value" type="number" min="1" max="10" step="0.5" value="7" required></div>
+      <div><label class="text-xs text-textSub font-semibold" for="dgf_topic">Temario</label><input id="dgf_topic" type="text" required placeholder="Ej: Conceptual, Desempeño general, etc."></div>
+      <div><label class="text-xs text-textSub font-semibold" for="dgf_info">Observaciones (Opcional)</label><textarea id="dgf_info" rows="2" placeholder="Notas sobre el desempeño..."></textarea></div>
+      <div class="flex gap-2 justify-end mt-2">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Crear Calificación</button>
+      </div>
+    </form>`);
+  document.getElementById('directGradeForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (allData.length >= 999) { showToast('Límite de registros alcanzado','error'); closeModal(); return; }
+    const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Guardando...';
+    
+    const subject = document.getElementById('dgf_subject').value;
+    const date = document.getElementById('dgf_date').value;
+    const evalType = document.getElementById('dgf_eval_type').value;
+    const value = document.getElementById('dgf_value').value;
+    const topic = document.getElementById('dgf_topic').value.trim();
+    const info = document.getElementById('dgf_info').value.trim();
+    
+    // Determine trimester
+    let trimester = 1;
+    const trimRecs = trimesterRecords();
+    for (const tr of trimRecs) {
+      if (date >= tr.trimester_start && date <= tr.trimester_end) { trimester = tr.trimester_number; break; }
+    }
+    
+    await window.dataSdk.create({
+      type: 'grade',
+      task_subject: subject,
+      grade_value: value,
+      grade_trimester: trimester,
+      grade_eval_type: evalType,
+      grade_date: date,
+      grade_topic: topic,
+      grade_info: info
+    });
+    closeModal(); showToast('Calificación creada');
+  });
+};
+
+window.showAttendanceForm = () => {
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">Registrar Asistencia</h3>
+    <form id="attForm" class="flex flex-col gap-3">
+      <div><label class="text-xs text-textSub font-semibold" for="af_date">Fecha</label><input id="af_date" type="date" value="${today()}" required></div>
+      <div><label class="text-xs text-textSub font-semibold" for="af_type">Tipo</label><select id="af_type"><option>Inasistencia</option><option>Tardanza</option></select></div>
+      <div id="af_just_group"><label class="text-xs text-textSub font-semibold flex items-center gap-2"><input id="af_just" type="checkbox"> Justificada</label></div>
+      <div class="flex gap-2 justify-end mt-2">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Registrar</button>
+      </div>
+    </form>`);
+  document.getElementById('af_type').addEventListener('change', e => {
+    document.getElementById('af_just_group').classList.toggle('hidden', e.target.value !== 'Inasistencia');
+  });
+  document.getElementById('attForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (allData.length >= 999) { showToast('Límite alcanzado','error'); closeModal(); return; }
+    const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Guardando...';
+    await window.dataSdk.create({
+      type: 'attendance',
+      attendance_date: document.getElementById('af_date').value,
+      attendance_type: document.getElementById('af_type').value,
+      attendance_justified: document.getElementById('af_type').value === 'Inasistencia' ? document.getElementById('af_just').checked : false
+    });
+    closeModal(); showToast('Asistencia registrada');
+  });
+};
+
+window.showTeacherForm = (editId) => {
+  const t = editId ? allData.find(d => d.__backendId === editId) : null;
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">${t ? 'Editar' : 'Agregar'} Profesor</h3>
+    <form id="teacherForm" class="flex flex-col gap-3">
+      <div><label class="text-xs text-textSub font-semibold" for="tchf_name">Nombre</label><input id="tchf_name" type="text" value="${t?.teacher_name || ''}" required></div>
+      <div><label class="text-xs text-textSub font-semibold" for="tchf_subject">Materia</label><select id="tchf_subject" required><option value="">Seleccionar...</option>${subjectOptions(t?.task_subject)}</select></div>
+      <div><label class="text-xs text-textSub font-semibold" for="tchf_email">Email (opcional)</label><input id="tchf_email" type="email" value="${t?.teacher_email || ''}"></div>
+      <div><label class="text-xs text-textSub font-semibold" for="tchf_style">Estilo de Evaluación</label><input id="tchf_style" type="text" value="${t?.teacher_eval_style || ''}" placeholder="Ej: Prioriza parciales escritos"></div>
+      <div><label class="text-xs text-textSub font-semibold" for="tchf_notes">Observaciones</label><textarea id="tchf_notes" rows="2">${t?.teacher_notes || ''}</textarea></div>
+      <div class="flex gap-2 justify-end mt-2">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">${t ? 'Guardar' : 'Agregar'}</button>
+      </div>
+    </form>`);
+  document.getElementById('teacherForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const data = {
+      type: 'teacher',
+      teacher_name: document.getElementById('tchf_name').value.trim(),
+      task_subject: document.getElementById('tchf_subject').value,
+      teacher_email: document.getElementById('tchf_email').value.trim(),
+      teacher_eval_style: document.getElementById('tchf_style').value.trim(),
+      teacher_notes: document.getElementById('tchf_notes').value.trim()
+    };
+    if (!data.teacher_name || !data.task_subject) return;
+    const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Guardando...';
+    if (t) { await window.dataSdk.update({...t, ...data}); }
+    else {
+      if (allData.length >= 999) { showToast('Límite alcanzado','error'); closeModal(); return; }
+      await window.dataSdk.create(data);
+    }
+    closeModal(); showToast(t ? 'Profesor actualizado' : 'Profesor agregado');
+  });
+};
+window.editTeacher = (id) => showTeacherForm(id);
+
+window.showScheduleForm = () => {
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">Agregar Horario</h3>
+    <form id="schedForm" class="flex flex-col gap-3 max-h-96 overflow-y-auto">
+      <div><label class="text-xs text-textSub font-semibold" for="schf_day">Día</label><select id="schf_day">${DAYS.map(d => `<option>${d}</option>`).join('')}</select></div>
+      <div><label class="text-xs text-textSub font-semibold" for="schf_subject">Materia</label><select id="schf_subject" required><option value="">Seleccionar...</option>${subjectOptions()}</select></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs text-textSub font-semibold" for="schf_start">Inicio</label><select id="schf_start" required>
+          <option value="07:10">7:10</option>
+          <option value="07:50">7:50</option>
+          <option value="08:45">8:45</option>
+          <option value="09:25">9:25</option>
+          <option value="10:20">10:20</option>
+          <option value="11:00">11:00</option>
+          <option value="11:40">11:40</option>
+          <option value="12:20">12:20</option>
+        </select></div>
+        <div><label class="text-xs text-textSub font-semibold" for="schf_end">Fin</label><select id="schf_end" required>
+          <option value="07:50">7:50</option>
+          <option value="08:30">8:30</option>
+          <option value="08:45">8:45 (Recreo)</option>
+          <option value="09:25">9:25</option>
+          <option value="10:05">10:05</option>
+          <option value="10:20">10:20 (Recreo)</option>
+          <option value="11:00">11:00</option>
+          <option value="11:40">11:40</option>
+          <option value="12:20">12:20</option>
+          <option value="13:00">13:00</option>
+        </select></div>
+      </div>
+      <div class="flex gap-2 justify-end mt-2">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Agregar</button>
+      </div>
+    </form>`);
+  document.getElementById('schedForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (allData.length >= 999) { showToast('Límite alcanzado','error'); closeModal(); return; }
+    const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Guardando...';
+    await window.dataSdk.create({
+      type: 'schedule',
+      schedule_day: document.getElementById('schf_day').value,
+      schedule_subject: document.getElementById('schf_subject').value,
+      schedule_start: document.getElementById('schf_start').value,
+      schedule_end: document.getElementById('schf_end').value
+    });
+    closeModal(); showToast('Horario agregado');
+  });
+};
+
+window.showTrimesterForm = (num, editId) => {
+  const t = editId ? allData.find(d => d.__backendId === editId) : null;
+  const n = t ? t.trimester_number : num;
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">${n}° Trimestre — Fechas</h3>
+    <form id="trimForm" class="flex flex-col gap-3">
+      <div><label class="text-xs text-textSub font-semibold" for="trf_start">Fecha de Inicio</label><input id="trf_start" type="date" value="${t?.trimester_start || ''}" required></div>
+      <div><label class="text-xs text-textSub font-semibold" for="trf_end">Fecha de Fin</label><input id="trf_end" type="date" value="${t?.trimester_end || ''}" required></div>
+      <div class="flex gap-2 justify-end mt-2">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Guardar</button>
+      </div>
+    </form>`);
+  document.getElementById('trimForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Guardando...';
+    if (t) {
+      await window.dataSdk.update({...t, trimester_start: document.getElementById('trf_start').value, trimester_end: document.getElementById('trf_end').value});
+    } else {
+      if (allData.length >= 999) { showToast('Límite alcanzado','error'); closeModal(); return; }
+      await window.dataSdk.create({
+        type: 'trimester', trimester_number: n,
+        trimester_start: document.getElementById('trf_start').value,
+        trimester_end: document.getElementById('trf_end').value,
+        trimester_closed: false
+      });
+    }
+    closeModal(); showToast('Trimestre guardado');
+  });
+};
+window.editTrimester = (id) => showTrimesterForm(null, id);
+
+window.closeTrimester = async (id) => {
+  const t = allData.find(d => d.__backendId === id);
+  if (!t) return;
+  // Inline confirmation
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">Cerrar ${t.trimester_number}° Trimestre</h3>
+    <p class="text-sm text-textSub mb-4">¿Estás seguro? No podrás editar las notas de este trimestre hasta que lo reabras.</p>
+    <div class="flex gap-2 justify-end">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" id="confirmClose">Cerrar Trimestre</button>
+    </div>`);
+  document.getElementById('confirmClose').addEventListener('click', async () => {
+    document.getElementById('confirmClose').disabled = true;
+    document.getElementById('confirmClose').textContent = 'Cerrando...';
+    await window.dataSdk.update({...t, trimester_closed: true});
+    closeModal(); showToast(`${t.trimester_number}° Trimestre cerrado`);
+  });
+};
+
+window.reopenTrimester = async (id) => {
+  const t = allData.find(d => d.__backendId === id);
+  if (!t) return;
+  await window.dataSdk.update({...t, trimester_closed: false});
+  showToast('Trimestre reabierto');
+};
+
+window.showHolidayForm = () => {
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">Agregar Fecha</h3>
+    <form id="holForm" class="flex flex-col gap-3">
+      <div><label class="text-xs text-textSub font-semibold" for="hf_name">Nombre</label><input id="hf_name" type="text" required placeholder="Ej: Vacaciones de Invierno"></div>
+      <div><label class="text-xs text-textSub font-semibold" for="hf_type">Tipo</label><select id="hf_type"><option>Feriado</option><option>Vacaciones</option><option>Día No Laborable</option></select></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="text-xs text-textSub font-semibold" for="hf_start">Desde</label><input id="hf_start" type="date" required></div>
+        <div><label class="text-xs text-textSub font-semibold" for="hf_end">Hasta</label><input id="hf_end" type="date"></div>
+      </div>
+      <div class="flex gap-2 justify-end mt-2">
+        <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Agregar</button>
+      </div>
+    </form>`);
+  document.getElementById('holForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (allData.length >= 999) { showToast('Límite alcanzado','error'); closeModal(); return; }
+    const btn = e.target.querySelector('button[type="submit"]'); btn.disabled = true; btn.textContent = 'Guardando...';
+    const start = document.getElementById('hf_start').value;
+    await window.dataSdk.create({
+      type: 'holiday',
+      holiday_name: document.getElementById('hf_name').value.trim(),
+      holiday_type: document.getElementById('hf_type').value,
+      holiday_start: start,
+      holiday_end: document.getElementById('hf_end').value || start
+    });
+    closeModal(); showToast('Fecha agregada');
+  });
+};
+
+// ========== DELETE CONFIRMATION ==========
+window.confirmDelete = (id, type) => {
+  showModal(`<h3 class="font-display text-lg text-sky5 mb-4">Confirmar Eliminación</h3>
+    <p class="text-sm text-textSub mb-4">¿Estás seguro de que querés eliminar este registro? Esta acción no se puede deshacer.</p>
+    <div class="flex gap-2 justify-end">
+      <button class="btn btn-secondary" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-danger" id="confirmDeleteBtn">Eliminar</button>
+    </div>`);
+  document.getElementById('confirmDeleteBtn').addEventListener('click', async () => {
+    document.getElementById('confirmDeleteBtn').disabled = true;
+    document.getElementById('confirmDeleteBtn').textContent = 'Eliminando...';
+    const record = allData.find(d => d.__backendId === id);
+    if (!record) { closeModal(); return; }
+    await window.dataSdk.delete(record);
+    // If deleting a task, also delete its linked grade
+    if (type === 'task') {
+      const linkedGrade = grades().find(g => g.grade_linked_task === id);
+      if (linkedGrade) await window.dataSdk.delete(linkedGrade);
+    }
+    // If deleting a subject, delete related data
+    if (type === 'subject') {
+      const related = allData.filter(d => d.task_subject === id || d.schedule_subject === id);
+      for (const r of related) await window.dataSdk.delete(r);
+    }
+    closeModal(); showToast('Eliminado');
+  });
+};
+
+function bindPageEvents() {}
+
+function printGrades() {
+  const printWindow = window.open('', '_blank');
+  const cfg = window.elementSdk?.config || defaultConfig;
+  const g = grades().filter(x => x.grade_value && x.grade_value !== 'PENDIENTE');
+  const allGrades = g.map(x => parseFloat(x.grade_value)).filter(x => !isNaN(x));
+  const generalAvg = allGrades.length ? avg(allGrades).toFixed(2) : '—';
+  
+  let gradesHtml = '<h3 style="margin-top: 20px; color: #1B2A4A; font-size: 18px; font-weight: bold;">Resumen de Calificaciones</h3>';
+  gradesHtml += `<p style="color: #5A6B8A; font-size: 14px;"><strong>Estudiante:</strong> ${cfg.student_name || 'Estudiante'}</p>`;
+  gradesHtml += `<p style="color: #5A6B8A; font-size: 14px;"><strong>Promedio General:</strong> ${generalAvg}</p>`;
+  gradesHtml += '<table style="width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 12px;">';
+  gradesHtml += '<tr style="background: #E8F4FD;"><th style="border: 1px solid #B8DDEF; padding: 8px; text-align: left;">Materia</th><th style="border: 1px solid #B8DDEF; padding: 8px;">Trimestre</th><th style="border: 1px solid #B8DDEF; padding: 8px;">Fecha</th><th style="border: 1px solid #B8DDEF; padding: 8px;">Tipo</th><th style="border: 1px solid #B8DDEF; padding: 8px;">Nota</th></tr>';
+  
+  g.forEach(gr => {
+    gradesHtml += `<tr><td style="border: 1px solid #E8F4FD; padding: 8px;">${subjectName(gr.task_subject)}</td><td style="border: 1px solid #E8F4FD; padding: 8px; text-align: center;">${gr.grade_trimester || '—'}°</td><td style="border: 1px solid #E8F4FD; padding: 8px;">${formatDate(gr.grade_date)}</td><td style="border: 1px solid #E8F4FD; padding: 8px;">${gr.grade_eval_type || '—'}</td><td style="border: 1px solid #E8F4FD; padding: 8px; text-align: center; font-weight: bold;">${gr.grade_value}</td></tr>`;
+  });
+  
+  gradesHtml += '</table>';
+  
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Calificaciones</title><style>body { font-family: Arial, sans-serif; padding: 20px; } @media print { body { padding: 0; } }</style></head><body>${gradesHtml}</body></html>`;
+  printWindow.document.write(html);
+  printWindow.document.close();
+  setTimeout(() => printWindow.print(), 250);
+}
+
+// ========== LINKED GRADE CREATION ==========
+// After new tasks come in from data, check if they need linked grades
+let previousTaskIds = new Set();
+function checkNewTasksForGrades(data) {
+  const currentTasks = data.filter(d => d.type === 'task');
+  const currentGrades = data.filter(d => d.type === 'grade');
+  currentTasks.forEach(async t => {
+    if (!previousTaskIds.has(t.__backendId)) {
+      // New task, check if it has a linked grade
+      const hasGrade = currentGrades.some(g => g.grade_linked_task === t.__backendId);
+      if (!hasGrade && data.length < 999) {
+        let trimester = 1;
+        const trimRecs = data.filter(d => d.type === 'trimester');
+        for (const tr of trimRecs) {
+          if (t.task_date >= tr.trimester_start && t.task_date <= tr.trimester_end) { trimester = tr.trimester_number; break; }
         }
+        // Create grade for ALL task types, not just evaluations
+        await window.dataSdk.create({
+          type: 'grade',
+          task_subject: t.task_subject,
+          grade_value: 'PENDIENTE',
+          grade_trimester: trimester,
+          grade_eval_type: t.grade_eval_type || t.task_type || '',
+          grade_date: t.task_date,
+          grade_linked_task: t.__backendId
+        });
+      }
+    }
+  });
+  previousTaskIds = new Set(currentTasks.map(t => t.__backendId));
+}
 
-        const root = ReactDOM.createRoot(document.getElementById(
+// ========== DATA SDK INIT ==========
+const dataHandler = {
+  onDataChanged(data) {
+    allData = data;
+    checkNewTasksForGrades(data);
+    renderPage();
+  }
+};
+
+(async () => {
+  const initResult = await window.dataSdk.init(dataHandler);
+  if (!initResult.isOk) {
+    console.error('Data SDK init failed');
+  }
+})();
+
+// ========== ELEMENT SDK ==========
+window.elementSdk.init({
+  defaultConfig,
+  async onConfigChange(config) {
+    const bg = config.background_color || defaultConfig.background_color;
+    const surface = config.surface_color || defaultConfig.surface_color;
+    const text = config.text_color || defaultConfig.text_color;
+    const primary = config.primary_action || defaultConfig.primary_action;
+    const secondary = config.secondary_action || defaultConfig.secondary_action;
+    const font = config.font_family || defaultConfig.font_family;
+    const fontSize = config.font_size || defaultConfig.font_size;
+
+    document.body.style.backgroundColor = bg;
+    document.body.style.color = text;
+    document.body.style.fontFamily = `${font}, DM Sans, sans-serif`;
+    document.body.style.fontSize = `${fontSize}px`;
+
+    document.querySelectorAll('.card').forEach(c => { c.style.backgroundColor = surface; c.style.borderColor = bg; });
+    document.querySelectorAll('.btn-primary').forEach(b => { b.style.backgroundColor = primary; });
+    document.querySelectorAll('.font-display').forEach(el => { el.style.color = primary; el.style.fontFamily = `Playfair Display, ${font}, serif`; });
+    document.querySelectorAll('.nav-item.active').forEach(el => { el.style.borderColor = primary; el.style.color = primary; });
+
+    const sidebar = document.getElementById('sidebar');
+    if (sidebar) sidebar.style.backgroundColor = surface;
+
+    // Update titles
+    const title = config.app_title || defaultConfig.app_title;
+    const el1 = document.getElementById('sidebarTitle'); if (el1) el1.textContent = title;
+    const el2 = document.getElementById('mobileTitle'); if (el2) el2.textContent = title;
+    const el3 = document.getElementById('sidebarStudent'); if (el3) el3.textContent = config.student_name || defaultConfig.student_name;
+
+    renderPage();
+  },
+  mapToCapabilities(config) {
+    return {
+      recolorables: [
+        { get: () => config.background_color || defaultConfig.background_color, set: v => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+        { get: () => config.surface_color || defaultConfig.surface_color, set: v => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+        { get: () => config.text_color || defaultConfig.text_color, set: v => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+        { get: () => config.primary_action || defaultConfig.primary_action, set: v => { config.primary_action = v; window.elementSdk.setConfig({ primary_action: v }); } },
+        { get: () => config.secondary_action || defaultConfig.secondary_action, set: v => { config.secondary_action = v; window.elementSdk.setConfig({ secondary_action: v }); } }
+      ],
+      borderables: [],
+      fontEditable: {
+        get: () => config.font_family || defaultConfig.font_family,
+        set: v => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+      },
+      fontSizeable: {
+        get: () => config.font_size || defaultConfig.font_size,
+        set: v => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+      }
+    };
+  },
+  mapToEditPanelValues(config) {
+    return new Map([
+      ['app_title', config.app_title || defaultConfig.app_title],
+      ['student_name', config.student_name || defaultConfig.student_name],
+      ['motivational_quote', config.motivational_quote || defaultConfig.motivational_quote]
+    ]);
+  }
+});
+
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dcd2105c1f706cd',t:'MTc3MzU5NDU5OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
